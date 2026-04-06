@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Home - My Portfolio</title>
+   
+    <link rel="stylesheet" href="./css/main-style.css">
+    
+    
+    <style>
+        #bg-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 1;
+            pointer-events: auto;
+        }
+        .container {
+            background: rgba(0, 0, 0, 0.85); 
+        }
+    </style>
+</head>
+<body>
+    
+    <canvas id="bg-canvas"></canvas>
+
+    
+    <nav style="position: relative; z-index: 10;">
+        <a href="index.html">[ Home ]</a>
+        <a href="about.html">[ About ]</a>
+        <a href="projects.html">[ Projects ]</a>
+        <a href="contact.html">[ Contact ]</a>
+    </nav>
+
+    
+    <div class="container">
+        
+        <h1 style="color: #ffffff; text-align: center; margin-bottom: 20px; text-transform: uppercase; letter-spacing: 4px; border-bottom: 1px dashed #fff; padding-bottom: 10px;">Welcome to My Portfolio</h1>
+        
+        <p style="font-size: 18px; text-align: center; color: #cccccc; margin-top: 10px;">> I am a Computer Science student. This is my personal portfolio website project.</p>
+        <p style="font-size: 24px; text-align: center; color: #ffffff; margin-top: 20px;">> <span class="cursor">_</span></p>
+    </div>
+
+    <footer style="position: relative; z-index: 10;">
+        <p>&copy; 2025 // MY_PORTFOLIO.EXE // ALL RIGHTS RESERVED.</p>
+    </footer>
+
+    
+    <script>
+        const canvas = document.getElementById('bg-canvas');
+        const ctx = canvas.getContext('2d');
+        
+        let width, height;
+        let particles = [];
+        let mouse = { x: -1000, y: -1000 };
+
+        function resize() {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+        }
+        window.addEventListener('resize', resize);
+        resize();
+
+        window.addEventListener('mousemove', (e) => {
+            mouse.x = e.clientX;
+            mouse.y = e.clientY;
+        });
+
+        class Particle {
+            constructor() {
+                this.x = Math.random() * width;
+                this.y = Math.random() * height;
+                this.speedX = Math.random() * 2 - 1;
+                this.speedY = Math.random() * 2 - 1;
+                // Random ASCII characters
+                this.char = String.fromCharCode(0x30A0 + Math.random() * 96);
+            }
+            update() {
+                this.x += this.speedX;
+                this.y += this.speedY;
+                
+                if (this.x > width) this.x = 0;
+                if (this.x < 0) this.x = width;
+                if (this.y > height) this.y = 0;
+                if (this.y < 0) this.y = height;
+
+                // Mouse interaction - repel
+                let dx = mouse.x - this.x;
+                let dy = mouse.y - this.y;
+                let distance = Math.sqrt(dx * dx + dy * dy);
+                if (distance < 120) {
+                    this.x -= dx / 15;
+                    this.y -= dy / 15;
+                }
+            }
+            draw() {
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.6)';
+                ctx.font = '14px monospace';
+                ctx.fillText(this.char, this.x, this.y);
+            }
+        }
+
+        for (let i = 0; i < 120; i++) {
+            particles.push(new Particle());
+        }
+
+        function animate() {
+            // Trail effect
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.15)';
+            ctx.fillRect(0, 0, width, height);
+            
+            for (let i = 0; i < particles.length; i++) {
+                particles[i].update();
+                particles[i].draw();
+            }
+            
+            // Draw connecting lines
+            for (let i = 0; i < particles.length; i++) {
+                for (let j = i; j < particles.length; j++) {
+                    let dx = particles[i].x - particles[j].x;
+                    let dy = particles[i].y - particles[j].y;
+                    let distance = Math.sqrt(dx * dx + dy * dy);
+                    if (distance < 90) {
+                        ctx.beginPath();
+                        ctx.strokeStyle = 'rgba(255, 255, 255, ' + (1 - distance/90) * 0.3 + ')';
+                        ctx.lineWidth = 1;
+                        ctx.moveTo(particles[i].x, particles[i].y);
+                        ctx.lineTo(particles[j].x, particles[j].y);
+                        ctx.stroke();
+                    }
+                }
+            }
+            requestAnimationFrame(animate);
+        }
+        animate();
+    </script>
+
+    
+    <script type="module" src="./js/page-transition.js"></script>
+</body>
+</html>
